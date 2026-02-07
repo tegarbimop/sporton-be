@@ -1,14 +1,18 @@
-import dotenv from "dotenv";
-dotenv.config({ path: ".env" });
-
 import mongoose from "mongoose";
+import dotenv from "dotenv";
 import app from "./app";
 
+dotenv.config();
+
 const PORT = process.env.PORT || "5001";
+const MONGO_URI = process.env.MONGO_URI || "no-mongo-uri";
 
-console.log("RAW ENV:", process.env.MONGO_URI);
-
-mongoose.connect(process.env.MONGO_URI as string)
+mongoose
+  .connect(MONGO_URI, {
+    family: 4,           // Force IPv4 (avoids IPv6 handshake issues)
+    authSource: 'admin', // Explicitly tell it where to look for the user
+    retryWrites: true
+  })
   .then(() => {
     console.log("Connected to MongoDB");
     app.listen(PORT, () => {
